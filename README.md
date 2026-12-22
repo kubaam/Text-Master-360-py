@@ -1,314 +1,87 @@
-# Text Processing Tool 🚀
+# Text Master 360
 
-![GitHub](https://img.shields.io/github/license/kubaam/Text-Master-360-py)
-![GitHub issues](https://img.shields.io/github/issues/kubaam/Text-Master-360-py)
-![GitHub stars](https://img.shields.io/github/stars/kubaam/Text-Master-360-py)
+A small Python desktop app for cleaning up `.txt` lists: merge files, remove duplicate lines, drop lines that contain certain words, and remove repeated words.
 
-Welcome to the **Text Processing Tool** – a modern, multi-functional GUI application built with Python and Tkinter, designed for efficient text file processing. This tool allows you to manage `.txt` files, remove duplicate lines and words, and filter out lines containing specific words, all in a sleek, user-friendly interface. 🎉
+[![License](https://img.shields.io/github/license/kubaam/Text-Master-360-py)](LICENSE)
+[![Stars](https://img.shields.io/github/stars/kubaam/Text-Master-360-py)](https://github.com/kubaam/Text-Master-360-py/stargazers)
+[![Issues](https://img.shields.io/github/issues/kubaam/Text-Master-360-py)](https://github.com/kubaam/Text-Master-360-py/issues)
 
-## Table of Contents
-- [🚀 Overview](#-overview)
-- [💡 Features](#-features)
-- [⚙️ Installation](#️-installation)
-- [🛠️ Usage](#️-usage)
-- [🤝 Contributing](#-contributing)
-- [📄 License](#-license)
+## Quick start
 
-## 🚀 Overview
+You need Python 3 with `tkinter` (included in the python.org installers; on Debian/Ubuntu run `sudo apt-get install python3-tk`). There are no packages to install.
 
-The **Text Processing Tool** offers a robust solution for managing and processing text files. It provides multiple tabs for different tasks such as:
-- Selecting and managing text files 📂
-- Merging files and removing duplicate lines 🔍
-- Filtering out lines containing user-specified words 🚫
-- Removing duplicate words within each line 🧹
+```bash
+git clone https://github.com/kubaam/Text-Master-360-py.git
+cd Text-Master-360-py
+python main.py
+```
 
-Built with modular functions and a modern GUI using `ttk.Notebook`, this tool is both powerful and easy to use. Perfect for developers, researchers, and anyone who needs to process large amounts of text data effortlessly. 
+## Usage
 
-## 💡 Features
+1. In the **TXT Files** tab, click **Add Files** and pick one or more `.txt` files.
+2. Open the tab for the operation you want and click its button.
+3. Choose where to save the result.
 
-- **Modern GUI**: Clean and responsive interface powered by `ttk` and themed for a modern look. ✨
-- **Multi-Tab Layout**: Separate tabs for each feature to streamline your workflow.
-- **File Management**: Easily add, view, and clear multiple `.txt` files. 📁
-- **Duplicate Line Removal**: Merge files and remove duplicate lines while preserving order. 🔄
-- **Line Filtering**: Delete lines containing specified words input manually. 📝❌
-- **Duplicate Word Removal**: Clean up each line by removing duplicate words. ✂️
-- **User-Friendly**: Intuitive operations with prompts and messages for a seamless experience. 😊
+Your original files stay unchanged unless you choose to save over one of them.
 
-## ⚙️ Installation
+## What each tab does
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/kubaam/Text-Master-360-py.git
-   cd Text-Master-360-py
-   ```
-2. **Install dependencies:**
-   - This tool uses only Python's standard library, so no additional packages are required beyond Python itself. 👍
+| Tab | Result |
+| --- | --- |
+| TXT Files | Lists the selected files. **Clear List** empties the list, not the files. |
+| Remove Duplicate Lines | Keeps the first copy of each line, in the original order, across all files |
+| Filter Lines by Words | Removes every line that contains any of your comma-separated words |
+| Remove Duplicate Words | Keeps the first copy of each word within each line |
 
-3. **Run the application:**
-   ```bash
-   python main.py
-   ```
+Every operation reads all selected files in list order and saves one merged file.
 
-## 🛠️ Usage
+### Example
 
-1. **Select Text Files**:
-   - Navigate to the **TXT Files** tab.
-   - Click **Add Files** to select and load `.txt` files.
-   - Use **Clear List** to remove selected files from the list.
+Input:
 
-2. **Remove Duplicate Lines**:
-   - Go to the **Remove Duplicate Lines** tab.
-   - Click the button to merge files and remove duplicate lines.
-   - Choose a location to save the processed output.
+```text
+apple pie pie
+banana split
+apple pie pie
+Cherry cake
+```
 
-3. **Filter Lines by Words**:
-   - Switch to the **Filter Lines by Words** tab.
-   - Enter comma-separated words to filter out lines.
-   - Click the **Filter Lines** button and save the result.
+| Operation | Output |
+| --- | --- |
+| Remove Duplicate Lines | `apple pie pie`, `banana split`, `Cherry cake` |
+| Filter Lines by Words with `cherry, split` | `apple pie pie`, `apple pie pie` |
+| Remove Duplicate Words | `apple pie`, `banana split`, `apple pie`, `Cherry cake` |
 
-4. **Remove Duplicate Words**:
-   - In the **Remove Duplicate Words** tab, click the button to clean duplicate words within each line.
-   - Save the processed file when prompted.
+## Matching rules
 
-The tool processes the files selected in the **TXT Files** tab, applying the chosen operation. Save outputs to new files easily using the prompts provided. 💾
+- **Duplicate lines** must match exactly, including capital letters and spaces.
+- **Filter words** ignore capital letters and also match inside longer words: `cat` removes a line with `Category`.
+- **Duplicate words** are case-sensitive, and attached punctuation counts: `pie` and `pie,` are different words. Runs of spaces and tabs become one space.
 
-## 🤝 Contributing
+## Limits
 
-Contributions, issues, and feature requests are welcome! Feel free to check the [issues page](https://github.com/yourusername/Text-Master-360-py/issues) if you want to contribute.
+- Files must be UTF-8. A file in another encoding can stop the operation with an error message.
+- Operations do not chain. To apply two, save the first result, clear the list and add the saved file.
+- All selected files are loaded into memory, so very large files need enough RAM.
+- There is no preview, undo or command line.
 
-1. Fork the project
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
+## FAQ
 
----
+**How do I remove duplicate lines from several text files at once?**
+Add all of them in the **TXT Files** tab, then use **Remove Duplicate Lines**. You get one merged file without repeats.
 
-## **Support and Contributions** 🤝  
+**Can I just merge text files?**
+Yes. Use **Filter Lines by Words** with the word field empty. All lines are kept.
 
-Feel free to contribute or report bugs via GitHub. Pull requests are welcome!  
-If you appreciate this tool, you can support its development by donating here:  
-[**PayPal - Jakub Ambrus**](https://paypal.me/JakubAmbrus)  
+**Does it upload my files?**
+No. The app uses only the Python standard library and makes no network requests.
 
----
+## Contributing
 
-## 📄 License
+[Issues](https://github.com/kubaam/Text-Master-360-py/issues) and pull requests are welcome.
 
-Distributed under the MIT License. See [LICENSE](LICENSE) for more information.
+If the tool is useful to you, you can support it through [PayPal](https://paypal.me/JakubAmbrus).
 
----
+## License
 
-Made with ❤️ by [Ambry](https://github.com/kubaam) 🎨✨
-
-
-
-<!--
-- Text Processing Tool
-- Python Text Processing Application
-- Tkinter Text Processing GUI
-- Python Text File Management
-- Remove Duplicate Lines Python
-- Remove Duplicate Words Python
-- Filter Lines by Keywords Python
-- Python Text File Cleaner
-- Python Text Editor with Tkinter
-- Python Text Manipulation Tool
-- Python Text File Organizer
-- Python Text Deduplication Script
-- Python Text Filtering Application
-- Python Text File Utility
-- Python Text Processing GUI
-- Python Text File Handler
-- Python Text File Processor
-- Python Text File Editor
-- Python Text File Cleaner
-- Python Text File Organizer
-- Python Text File Deduplicator
-- Python Text File Filter
-- Python Text File Utility
-- Python Text File Management Tool
-- Python Text File Processing Application
-- Python Text File Handling Script
-- Python Text File Editing Tool
-- Python Text File Cleaning Application
-- Python Text File Organizing Utility
-- Python Text File Deduplication Tool
-- Python Text File Filtering Script
-- Python Text File Utility Application
-- Python Text File Management Script
-- Python Text File Processing Tool
-- Python Text File Handling Application
-- Python Text File Editing Utility
-- Python Text File Cleaning Tool
-- Python Text File Organizing Application
-- Python Text File Deduplication Utility
-- Python Text File Filtering Application
-- Python Text File Utility Script
-- Python Text File Management Application
-- Python Text File Processing Utility
-- Python Text File Handling Tool
-- Python Text File Editing Application
-- Python Text File Cleaning Utility
-- Python Text File Organizing Tool
-- Python Text File Deduplication Application
-- Python Text File Filtering Utility
-- Python Text File Utility Tool
-- Python Text File Management Utility
-- Python Text File Processing Application
-- Python Text File Handling Utility
-- Python Text File Editing Tool
-- Python Text File Cleaning Application
-- Python Text File Organizing Utility
-- Python Text File Deduplication Tool
-- Python Text File Filtering Application
-- Python Text File Utility Utility
-- Python Text File Management Tool
-- Python Text File Processing Tool
-- Python Text File Handling Application
-- Python Text File Editing Utility
-- Python Text File Cleaning Tool
-- Python Text File Organizing Application
-- Python Text File Deduplication Utility
-- Python Text File Filtering Tool
-- Python Text File Utility Application
-- Python Text File Management Utility
-- Python Text File Processing Tool
-- Python Text File Handling Utility
-- Python Text File Editing Application
-- Python Text File Cleaning Utility
-- Python Text File Organizing Tool
-- Python Text File Deduplication Application
-- Python Text File Filtering Utility
-- Python Text File Utility Tool
-- Python Text File Management Application
-- Python Text File Processing Utility
-- Python Text File Handling Tool
-- Python Text File Editing Utility
-- Python Text File Cleaning Application
-- Python Text File Organizing Utility
-- Python Text File Deduplication Tool
-- Python Text File Filtering Application
-- Python Text File Utility Utility
-- Python Text File Management Tool
-- Python Text File Processing Tool
-- Python Text File Handling Application
-- Python Text File Editing Utility
-- Python Text File Cleaning Tool
-- Python Text File Organizing Application
-- Python Text File Deduplication Utility
-- Python Text File Filtering Tool
-- Python Text File Utility Application
-- Python Text File Management Utility
-- Python Text File Processing Tool
-- Python Text File Handling Utility
-- Python Text File Editing Application
-- Python Text File Cleaning Utility
-- Python Text File Organizing Tool
-- Python Text File Deduplication Application
-- Python Text File Filtering Utility
-- Python Text File Utility Tool
-- Python Text File Management Application
-- Python Text File Processing Utility
-- Python Text File Handling Tool
-- Python Text File Editing Utility
-- Python Text File Cleaning Application
-- Python Text File Organizing Utility
-- Python Text File Deduplication Tool
-- Python Text File Filtering Application
-- Python Text File Utility Utility
-- Python Text File Management Tool
-- Python Text File Processing Tool
-- Python Text File Handling Application
-- Python Text File Editing Utility
-- Python Text File Cleaning Tool
-- Python Text File Organizing Application
-- Python Text File Deduplication Utility
-- Python Text File Filtering Tool
-- Python Text File Utility Application
-- Python Text File Management Utility
-- Python Text File Processing Tool
-- Python Text File Handling Utility
-- Python Text File Editing Application
-- Python Text File Cleaning Utility
-- Python Text File Organizing Tool
-- Python Text File Deduplication Application
-- Python Text File Filtering Utility
-- Python Text File Utility Tool
-- Python Text File Management Application
-- Python Text File Processing Utility
-- Python Text File Handling Tool
-- Python Text File Editing Utility
-- Python Text File Cleaning Application
-- Python Text File Organizing Utility
-- Python Text File Deduplication Tool
-- Python Text File Filtering Application
-- Python Text File Utility Utility
-- Python Text File Management Tool
-- Python Text File Processing Tool
-- Python Text File Handling Application
-- Python Text File Editing Utility
-- Python Text File Cleaning Tool
-- Python Text File Organizing Application
-- Python Text File Deduplication Utility
-- Python Text File Filtering Tool
-- Python Text File Utility Application
-- Python Text File Management Utility
-- Python Text File Processing Tool
-- Python Text File Handling Utility
-- Python Text File Editing Application
-- Python Text File Cleaning Utility
-- Python Text File Organizing Tool
-- Python Text File Deduplication Application
-- Python Text File Filtering Utility
-- Python Text File Utility Tool
-- Python Text File Management Application
-- Python Text File Processing Utility
-- Python Text File Handling Tool
-- Python Text File Editing Utility
-- Python Text File Cleaning Application
-- Python Text File Organizing Utility
-- Python Text File Deduplication Tool
-- Python Text File Filtering Application
-- Python Text File Utility Utility
-- Python Text File Management Tool
-- Python Text File Processing Tool
-- Python Text File Handling Application
-- Python Text File Editing Utility
-- Python Text File Cleaning Tool
-- Python Text File Organizing Application
-- Python Text File Deduplication Utility
-- Python Text File Filtering Tool
-- Python Text File Utility Application
-- Python Text File Management Utility
-- Python Text File Processing Tool
-- Python Text File Handling Utility
-- Python Text File Editing Application
-- Python Text File Cleaning Utility
-- Python Text File Organizing Tool
-- Python Text File Deduplication Application
-- Python Text File Filtering Utility
-- Python Text File Utility Tool
-- Python Text File Management Application
-- Python Text File Processing Utility
-- Python Text File Handling Tool
-- Python Text File Editing Utility
-- Python Text File Cleaning Application
-- Python Text File Organizing Utility
-- Python Text File Deduplication Tool
-- Python Text File Filtering Application
-- Python Text File Utility Utility
-- Python Text File Management Tool
-- Python Text File Processing Tool
-- Python Text File Handling Application
-- Python Text File Editing Utility
-- Python Text File Cleaning Tool
-- Python Text File Organizing Application
-- Python Text File Deduplication Utility
-- Python Text File Filtering Tool
-- Python Text File Utility Application
-- Python Text File Management Utility
-- Python Text File Processing Tool
-
-::contentReference[oaicite:0]{index=0}
- 
-
+[MIT](LICENSE)
