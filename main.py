@@ -9,7 +9,7 @@ def read_files(file_list):
     all_lines = []
     for filepath in file_list:
         try:
-            with open(filepath, "r", encoding="utf-8") as f:
+            with open(filepath, "r", encoding="utf-8-sig") as f:
                 lines = f.readlines()
                 all_lines.extend(line.rstrip("\n") for line in lines)
         except Exception as e:
@@ -27,7 +27,7 @@ def filter_lines(lines, filter_words):
         return lines
     filtered_lines = []
     for line in lines:
-        if not any(fw.lower() in line.lower() for fw in filter_words):
+        if not any(fw.casefold() in line.casefold() for fw in filter_words):
             filtered_lines.append(line)
     return filtered_lines
 
@@ -119,72 +119,73 @@ def save_processed_lines(lines, title="Save File"):
 
 # ---------- GUI Setup ----------
 
-root = tk.Tk()
-root.title("Text Processing Tool")
+if __name__ == "__main__":
+    root = tk.Tk()
+    root.title("Text Processing Tool")
 
-# Use a modern theme.
-style = ttk.Style(root)
-if "clam" in style.theme_names():
-    style.theme_use("clam")
+    # Use a modern theme.
+    style = ttk.Style(root)
+    if "clam" in style.theme_names():
+        style.theme_use("clam")
 
-notebook = ttk.Notebook(root)
-notebook.pack(fill=tk.BOTH, expand=True, padx=10, pady=10)
+    notebook = ttk.Notebook(root)
+    notebook.pack(fill=tk.BOTH, expand=True, padx=10, pady=10)
 
-# ----- Tab 1: TXT Files -----
-tab_files = ttk.Frame(notebook)
-notebook.add(tab_files, text="TXT Files")
+    # ----- Tab 1: TXT Files -----
+    tab_files = ttk.Frame(notebook)
+    notebook.add(tab_files, text="TXT Files")
 
-files_frame = ttk.Frame(tab_files, padding="10")
-files_frame.pack(fill=tk.BOTH, expand=True)
+    files_frame = ttk.Frame(tab_files, padding="10")
+    files_frame.pack(fill=tk.BOTH, expand=True)
 
-files_listbox = tk.Listbox(files_frame, height=10)
-scrollbar = ttk.Scrollbar(files_frame, orient=tk.VERTICAL, command=files_listbox.yview)
-files_listbox['yscrollcommand'] = scrollbar.set
-files_listbox.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=(0,5), pady=5)
-scrollbar.pack(side=tk.LEFT, fill=tk.Y)
+    files_listbox = tk.Listbox(files_frame, height=10)
+    scrollbar = ttk.Scrollbar(files_frame, orient=tk.VERTICAL, command=files_listbox.yview)
+    files_listbox['yscrollcommand'] = scrollbar.set
+    files_listbox.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=(0,5), pady=5)
+    scrollbar.pack(side=tk.LEFT, fill=tk.Y)
 
-buttons_frame = ttk.Frame(tab_files, padding="10")
-buttons_frame.pack(fill=tk.X)
+    buttons_frame = ttk.Frame(tab_files, padding="10")
+    buttons_frame.pack(fill=tk.X)
 
-add_button = ttk.Button(buttons_frame, text="Add Files", command=select_files)
-add_button.pack(side=tk.LEFT, expand=True, padx=5, pady=5)
+    add_button = ttk.Button(buttons_frame, text="Add Files", command=select_files)
+    add_button.pack(side=tk.LEFT, expand=True, padx=5, pady=5)
 
-clear_button = ttk.Button(buttons_frame, text="Clear List", command=clear_file_list)
-clear_button.pack(side=tk.LEFT, expand=True, padx=5, pady=5)
+    clear_button = ttk.Button(buttons_frame, text="Clear List", command=clear_file_list)
+    clear_button.pack(side=tk.LEFT, expand=True, padx=5, pady=5)
 
-# ----- Tab 2: Remove Duplicate Lines -----
-tab_dup_lines = ttk.Frame(notebook)
-notebook.add(tab_dup_lines, text="Remove Duplicate Lines")
+    # ----- Tab 2: Remove Duplicate Lines -----
+    tab_dup_lines = ttk.Frame(notebook)
+    notebook.add(tab_dup_lines, text="Remove Duplicate Lines")
 
-dup_lines_frame = ttk.Frame(tab_dup_lines, padding="20")
-dup_lines_frame.pack(fill=tk.BOTH, expand=True)
+    dup_lines_frame = ttk.Frame(tab_dup_lines, padding="20")
+    dup_lines_frame.pack(fill=tk.BOTH, expand=True)
 
-remove_dup_button = ttk.Button(dup_lines_frame, text="Remove Duplicate Lines", command=process_remove_duplicate_lines)
-remove_dup_button.pack(expand=True)
+    remove_dup_button = ttk.Button(dup_lines_frame, text="Remove Duplicate Lines", command=process_remove_duplicate_lines)
+    remove_dup_button.pack(expand=True)
 
-# ----- Tab 3: Filter Lines by Words -----
-tab_filter = ttk.Frame(notebook)
-notebook.add(tab_filter, text="Filter Lines by Words")
+    # ----- Tab 3: Filter Lines by Words -----
+    tab_filter = ttk.Frame(notebook)
+    notebook.add(tab_filter, text="Filter Lines by Words")
 
-filter_frame = ttk.Frame(tab_filter, padding="20")
-filter_frame.pack(fill=tk.BOTH, expand=True)
+    filter_frame = ttk.Frame(tab_filter, padding="20")
+    filter_frame.pack(fill=tk.BOTH, expand=True)
 
-filter_label = ttk.Label(filter_frame, text="Enter words (comma-separated) to filter out lines:")
-filter_label.pack(pady=(0,5))
-filter_entry = ttk.Entry(filter_frame, width=50)
-filter_entry.pack(pady=(0,10))
+    filter_label = ttk.Label(filter_frame, text="Enter words (comma-separated) to filter out lines:")
+    filter_label.pack(pady=(0,5))
+    filter_entry = ttk.Entry(filter_frame, width=50)
+    filter_entry.pack(pady=(0,10))
 
-filter_button = ttk.Button(filter_frame, text="Filter Lines", command=process_filter_lines)
-filter_button.pack()
+    filter_button = ttk.Button(filter_frame, text="Filter Lines", command=process_filter_lines)
+    filter_button.pack()
 
-# ----- Tab 4: Remove Duplicate Words -----
-tab_dup_words = ttk.Frame(notebook)
-notebook.add(tab_dup_words, text="Remove Duplicate Words")
+    # ----- Tab 4: Remove Duplicate Words -----
+    tab_dup_words = ttk.Frame(notebook)
+    notebook.add(tab_dup_words, text="Remove Duplicate Words")
 
-dup_words_frame = ttk.Frame(tab_dup_words, padding="20")
-dup_words_frame.pack(fill=tk.BOTH, expand=True)
+    dup_words_frame = ttk.Frame(tab_dup_words, padding="20")
+    dup_words_frame.pack(fill=tk.BOTH, expand=True)
 
-remove_dup_words_button = ttk.Button(dup_words_frame, text="Remove Duplicate Words", command=process_remove_duplicate_words)
-remove_dup_words_button.pack(expand=True)
+    remove_dup_words_button = ttk.Button(dup_words_frame, text="Remove Duplicate Words", command=process_remove_duplicate_words)
+    remove_dup_words_button.pack(expand=True)
 
-root.mainloop()
+    root.mainloop()
