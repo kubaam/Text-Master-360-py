@@ -1,3 +1,5 @@
+import os
+import stat
 import tempfile
 import unittest
 from pathlib import Path
@@ -60,6 +62,94 @@ class TextProcessingTests(unittest.TestCase):
             with patch("main.messagebox.showerror") as error:
                 self.assertIsNone(read_files([path]))
                 error.assert_called_once()
+
+
+    def test_partial_save_preserves_previous_file(self):
+        def broken_lines():
+            yield "first line"
+            raise OSError("simulated write failure")
+
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "out.txt"
+            output.write_bytes(b"previous contents")
+            with patch("main.filedialog.asksaveasfilename", return_value=str(output)), \
+                 patch("main.messagebox.showinfo") as info, \
+                 patch("main.messagebox.showerror") as error:
+                main.save_processed_lines(broken_lines())
+                error.assert_called_once()
+                info.assert_not_called()
+            self.assertEqual(output.read_bytes(), b"previous contents")
+            self.assertEqual(list(Path(directory).iterdir()), [output])
+
+    def test_partial_save_does_not_create_new_output(self):
+        def broken_lines():
+            yield "first line"
+            raise OSError("simulated write failure")
+
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "out.txt"
+            with patch("main.filedialog.asksaveasfilename", return_value=str(output)), \
+                 patch("main.messagebox.showinfo") as info, \
+                 patch("main.messagebox.showerror") as error:
+                main.save_processed_lines(broken_lines())
+                error.assert_called_once()
+                info.assert_not_called()
+            self.assertEqual(list(Path(directory).iterdir()), [])
+
+    def test_replace_failure_preserves_previous_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "out.txt"
+            output.write_bytes(b"previous contents")
+            with patch("main.filedialog.asksaveasfilename", return_value=str(output)), \
+                 patch("os.replace", side_effect=PermissionError("locked")), \
+                 patch("main.messagebox.showinfo") as info, \
+                 patch("main.messagebox.showerror") as error:
+                main.save_processed_lines(["new contents"])
+                error.assert_called_once()
+                info.assert_not_called()
+            self.assertEqual(output.read_bytes(), b"previous contents")
+            self.assertEqual(list(Path(directory).iterdir()), [output])
+
+    def test_successful_overwrite_and_empty_output(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "out.txt"
+            output.write_bytes(b"previous contents")
+            with patch("main.filedialog.asksaveasfilename", return_value=str(output)), \
+                 patch("main.messagebox.showinfo") as info:
+                main.save_processed_lines(["Příbram"])
+                self.assertEqual(output.read_text(encoding="utf-8"), "Příbram\n")
+                main.save_processed_lines([])
+                self.assertEqual(output.read_bytes(), b"")
+                self.assertEqual(info.call_count, 2)
+            self.assertEqual(list(Path(directory).iterdir()), [output])
+
+
+    @unittest.skipUnless(os.name == "posix", "POSIX mode bits")
+    def test_existing_mode_preserved(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "out.txt"
+            output.write_bytes(b"old")
+            output.chmod(0o640)
+            with patch("main.filedialog.asksaveasfilename", return_value=str(output)), \
+                 patch("main.messagebox.showinfo"):
+                main.save_processed_lines(["new"])
+            self.assertEqual(stat.S_IMODE(output.stat().st_mode), 0o640)
+
+    @unittest.skipUnless(os.name == "posix", "POSIX symlink fixture")
+    def test_symlink_not_replaced_or_truncated(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "target.txt"
+            target.write_bytes(b"old")
+            output = Path(directory) / "out.txt"
+            output.symlink_to(target)
+            with patch("main.filedialog.asksaveasfilename", return_value=str(output)), \
+                 patch("main.messagebox.showinfo") as info, \
+                 patch("main.messagebox.showerror") as error:
+                main.save_processed_lines(["new"])
+                error.assert_called_once()
+                info.assert_not_called()
+            self.assertTrue(output.is_symlink())
+            self.assertEqual(target.read_bytes(), b"old")
 
 if __name__ == "__main__":
     unittest.main()

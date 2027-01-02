@@ -1,6 +1,8 @@
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 import os
+import stat
+import tempfile
 
 # ---------- Processing Helper Functions ----------
 
@@ -109,13 +111,45 @@ def save_processed_lines(lines, title="Save File"):
                                                filetypes=[("Text Files", "*.txt")],
                                                title=f"Save {title} As")
     if output_path:
+        temporary_path = None
         try:
-            with open(output_path, "w", encoding="utf-8") as out_file:
+            output_path = os.path.abspath(output_path)
+            mode = None
+            try:
+                existing = os.stat(output_path, follow_symlinks=False)
+            except FileNotFoundError:
+                pass
+            else:
+                # Do not silently replace link objects or special files, and
+                # check that the original file can be opened for writing.
+                if not stat.S_ISREG(existing.st_mode) or existing.st_nlink > 1:
+                    raise OSError("Choose a regular file that is not a link.")
+                with open(output_path, "r+b"):
+                    pass
+                mode = stat.S_IMODE(existing.st_mode)
+
+            with tempfile.NamedTemporaryFile(
+                mode="w", encoding="utf-8", dir=os.path.dirname(output_path),
+                prefix=".text-master-", delete=False,
+            ) as out_file:
+                temporary_path = out_file.name
                 for line in lines:
                     out_file.write(line + "\n")
+                out_file.flush()
+                os.fsync(out_file.fileno())
+            if mode is not None:
+                os.chmod(temporary_path, mode)
+            os.replace(temporary_path, output_path)
+            temporary_path = None
             messagebox.showinfo("Success", f"File saved as:\n{output_path}")
         except Exception as e:
             messagebox.showerror("Error", f"Error writing to file: {e}")
+        finally:
+            if temporary_path is not None:
+                try:
+                    os.unlink(temporary_path)
+                except OSError:
+                    pass
 
 # ---------- GUI Setup ----------
 
